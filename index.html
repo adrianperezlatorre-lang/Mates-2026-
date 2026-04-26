@@ -1747,16 +1747,7 @@ document.addEventListener('keydown', (e) => {
   });
   document.addEventListener('mousemove', (e) => {
     if (!isDragging) return;
-    const dx = e.clientX - startX;<!DOCTYPE html>
-                            <html lang="es">
-                            <head>
-                              <meta charset="UTF-8">
-                              <title>Mates 2026</title>
-                            </head>
-                            <body>
-                              <h1>Mates 2026</h1>
-                            </body>
-                            </html>
+    const dx = e.clientX - startX;
     const dy = e.clientY - startY;
     panel.style.right = Math.max(0, startRight - dx) + 'px';
     panel.style.bottom = Math.max(0, startBottom - dy) + 'px';
