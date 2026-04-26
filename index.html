@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révisions DS 8 — Mathématiques · M. Colomet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ============ DESIGN TOKENS ============ */
+  :root {
+    --ink: #15131a;
+    --ink-soft: #3a3540;
+    --paper: #f7f2e8;
+    --paper-deep: #efe7d6;
+    --line: #ddd2bd;
+    --red: #d2392f;
+    --red-deep: #9e1f17;
+    --mint: #7fb89a;
+    --mint-deep: #3d6e54;
+    --gold: #e8b94a;
+    --plum: #5b3a6b;
+    --shadow: 0 2px 0 var(--ink);
+    --shadow-lift: 4px 4px 0 var(--ink);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.55;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(232, 185, 74, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(127, 184, 154, 0.08) 0%, transparent 40%);
+    min-height: 100vh;
+  }
+  /* Subtle grid paper background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+  }
+  main, header, nav { position: relative; z-index: 1; }
+
+  /* ============ HEADER ============ */
+  header {
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper);
+    padding: 1.4rem 2rem;
+  }
+  .header-grid {
+    max-width: 1280px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1.5rem; align-items: center;
+  }
+  .logo-mark {
+    width: 56px; height: 56px;
+    background: var(--red); border: 2px solid var(--ink);
+    box-shadow: var(--shadow-lift);
+    display: grid; place-items: center;
+    font-family: 'Fraunces', serif; font-weight: 900; font-style: italic;
+    font-size: 1.6rem; color: var(--paper);
+    transform: rotate(-3deg);
+  }
+  .header-title h1 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50, 'WONK' 1;
+    font-weight: 800; font-size: clamp(1.4rem, 3vw, 2rem);
+    letter-spacing: -0.02em; line-height: 1;
+  }
+  .header-title p {
+    font-size: 0.85rem; color: var(--ink-soft);
+    margin-top: 0.2rem; font-style: italic;
+  }
+  .exam-badge {
+    border: 2px solid var(--ink); padding: 0.5rem 0.9rem;
+    background: var(--gold); box-shadow: var(--shadow-lift);
+    font-weight: 700; font-size: 0.85rem;
+    text-align: right; line-height: 1.2;
+  }
+  .exam-badge strong { display: block; font-family: 'Fraunces', serif; font-size: 1.05rem; }
+
+  /* ============ SCORE BAR ============ */
+  .score-bar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--ink); color: var(--paper);
+    padding: 0.7rem 2rem;
+    display: flex; justify-content: center; align-items: center;
+    gap: 2rem; flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .score-bar .label { opacity: 0.7; }
+  .score-bar .val { color: var(--gold); font-weight: 700; }
+  .reset-btn {
+    background: transparent; color: var(--paper);
+    border: 1px solid var(--paper); padding: 0.25rem 0.7rem;
+    font-family: inherit; font-size: 0.75rem; cursor: pointer;
+    border-radius: 0; transition: all 0.2s;
+  }
+  .reset-btn:hover { background: var(--red); border-color: var(--red); }
+
+  /* ============ TAB NAV ============ */
+  .tabs {
+    max-width: 1280px; margin: 2rem auto 0;
+    padding: 0 2rem;
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+  }
+  .tab-btn {
+    border: 2px solid var(--ink);
+    background: var(--paper); color: var(--ink);
+    padding: 0.7rem 1.2rem; cursor: pointer;
+    font-family: 'Fraunces', serif; font-weight: 600;
+    font-size: 0.95rem; letter-spacing: -0.01em;
+    transition: all 0.15s ease;
+    box-shadow: 2px 2px 0 var(--ink);
+    position: relative;
+  }
+  .tab-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .tab-btn.active {
+    background: var(--ink); color: var(--paper);
+    transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink);
+  }
+  .tab-btn .num {
+    font-family: 'JetBrains Mono', monospace; font-weight: 400;
+    font-size: 0.75rem; opacity: 0.6; margin-right: 0.4rem;
+  }
+
+  /* ============ MAIN CONTENT ============ */
+  main { max-width: 1280px; margin: 0 auto; padding: 2rem; }
+  .panel { display: none; animation: fadeIn 0.4s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-header {
+    display: flex; align-items: baseline; gap: 1rem;
+    border-bottom: 2px solid var(--ink); padding-bottom: 1rem; margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .panel-header .chapter-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+    background: var(--ink); color: var(--paper); padding: 0.2rem 0.6rem;
+  }
+  .panel-header h2 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 144, 'SOFT' 80, 'WONK' 1;
+    font-weight: 700; font-size: clamp(1.8rem, 4vw, 2.8rem);
+    letter-spacing: -0.03em; line-height: 1;
+  }
+  .panel-header h2 em {
+    font-style: italic; font-weight: 400; color: var(--red);
+    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+  }
+
+  /* ============ CARDS / LAYOUT ============ */
+  .grid-2 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+  }
+  @media (max-width: 880px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-lift);
+  }
+  .card.theory { background: #fffaf0; }
+  .card.game { background: #f0f8f3; }
+  .card h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700; font-size: 1.3rem;
+    margin-bottom: 0.8rem; line-height: 1.1;
+    border-bottom: 1px dashed var(--ink-soft); padding-bottom: 0.4rem;
+  }
+  .card h3 .icon { color: var(--red); margin-right: 0.4rem; }
+  .card h4 {
+    font-family: 'Fraunces', serif; font-weight: 600;
+    font-size: 1.05rem; margin: 1rem 0 0.4rem;
+  }
+  .card p { margin-bottom: 0.6rem; }
+  .card ul, .card ol { margin: 0.4rem 0 0.8rem 1.4rem; }
+  .card li { margin-bottom: 0.3rem; }
+  .card code, .formula {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.92em;
+    background: var(--paper-deep); padding: 0.1rem 0.4rem;
+    border: 1px solid var(--line);
+  }
+  .formula {
+    display: block; padding: 0.8rem 1rem; margin: 0.6rem 0;
+    text-align: center; font-size: 1.1em; font-weight: 500;
+    background: var(--ink); color: var(--paper); border: 2px solid var(--ink);
+  }
+  .highlight {
+    background: linear-gradient(transparent 60%, var(--gold) 60%);
+    padding: 0 0.15rem;
+  }
+
+  /* ============ GAME WIDGETS ============ */
+  .game-display {
+    background: var(--paper);
+    border: 2px dashed var(--ink-soft);
+    padding: 1.2rem; margin: 1rem 0;
+    text-align: center; font-size: 1.1rem;
+  }
+  .game-display .question-num {
+    display: inline-block; background: var(--ink); color: var(--paper);
+    padding: 0.15rem 0.5rem; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; margin-bottom: 0.6rem;
+  }
+  .expression {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.5rem; font-weight: 500;
+    margin: 0.8rem 0; color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+
+  .answer-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.6rem; margin: 1rem 0;
+  }
+  @media (max-width: 540px) { .answer-grid { grid-template-columns: 1fr; } }
+  .answer-btn {
+    background: var(--paper); border: 2px solid var(--ink);
+    padding: 0.7rem 0.9rem; cursor: pointer;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;
+    font-weight: 500; text-align: center;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: all 0.12s ease; color: var(--ink);
+  }
+  .answer-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink);
+    background: var(--paper-deep);
+  }
+  .answer-btn:disabled { cursor: not-allowed; opacity: 0.85; }
+  .answer-btn.correct {
+    background: var(--mint); color: white; border-color: var(--mint-deep);
+    box-shadow: 0 0 0 var(--ink); transform: translate(2px, 2px);
+  }
+  .answer-btn.wrong {
+    background: var(--red); color: white;
+    box-shadow: 0 0 0 var(--ink); transform: translate(2px, 2px);
+  }
+  .answer-btn.reveal {
+    border: 2px dashed var(--mint-deep);
+    background: rgba(127, 184, 154, 0.2);
+  }
+
+  .input-row {
+    display: flex; gap: 0.5rem; align-items: center;
+    margin: 0.6rem 0; flex-wrap: wrap;
+  }
+  .input-row label {
+    font-family: 'Fraunces', serif; font-style: italic; font-weight: 500;
+  }
+  .input-row input[type="text"], .input-row input[type="number"] {
+    border: 2px solid var(--ink); padding: 0.5rem 0.7rem;
+    font-family: 'JetBrains Mono', monospace; font-size: 1rem;
+    background: var(--paper); width: 120px; border-radius: 0;
+  }
+  .input-row input:focus { outline: none; background: white; box-shadow: 2px 2px 0 var(--gold); }
+
+  .submit-btn {
+    background: var(--ink); color: var(--paper); border: 2px solid var(--ink);
+    padding: 0.6rem 1.2rem; cursor: pointer;
+    font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: 0.95rem;
+    box-shadow: 2px 2px 0 var(--red); transition: all 0.12s;
+  }
+  .submit-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--red); }
+  .submit-btn.secondary {
+    background: var(--paper); color: var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  }
+  .submit-btn.secondary:hover { box-shadow: 3px 3px 0 var(--ink); }
+
+  .feedback {
+    margin-top: 0.8rem; padding: 0.7rem 1rem;
+    border: 2px solid var(--ink); font-weight: 500;
+    display: none;
+  }
+  .feedback.show { display: block; animation: fadeIn 0.3s ease; }
+  .feedback.correct { background: var(--mint); color: white; }
+  .feedback.wrong { background: var(--red); color: white; }
+  .feedback strong { display: block; margin-bottom: 0.3rem; font-size: 1.1em; }
+
+  .progress-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    color: var(--ink-soft); margin-top: 0.8rem;
+    border-top: 1px dashed var(--line); padding-top: 0.6rem;
+  }
+
+  /* ============ TRIANGLE SVG ============ */
+  .triangle-svg {
+    max-width: 280px; margin: 0.6rem auto;
+    display: block;
+  }
+
+  /* ============ SCRATCH GAME ============ */
+  .scratch-block {
+    display: inline-block;
+    background: #4c97ff; color: white;
+    padding: 0.4rem 0.7rem; border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+    margin: 0.15rem; font-weight: 500;
+    border: 1px solid rgba(0,0,0,0.2);
+  }
+  .scratch-block.event { background: #ffbf00; color: #15131a; }
+  .scratch-block.control { background: #ffab19; }
+  .scratch-block.pen { background: #0fbd8c; }
+  .scratch-script {
+    background: #f0f0f0; border: 2px solid var(--ink);
+    padding: 0.8rem; margin: 0.6rem 0;
+    border-radius: 6px; font-family: 'JetBrains Mono', monospace;
+    text-align: left;
+  }
+  .scratch-line { display: block; margin: 0.2rem 0; }
+
+  .canvas-preview {
+    background: white; border: 2px solid var(--ink);
+    margin: 0.6rem auto; display: block;
+  }
+
+  /* ============ FINAL QUIZ ============ */
+  .final-progress {
+    height: 18px; background: var(--paper-deep);
+    border: 2px solid var(--ink); position: relative;
+    margin: 1rem 0; overflow: hidden;
+  }
+  .final-progress-fill {
+    height: 100%; background: var(--mint);
+    transition: width 0.4s ease; width: 0%;
+    border-right: 2px solid var(--mint-deep);
+  }
+  .final-result {
+    text-align: center; padding: 2rem;
+    border: 3px solid var(--ink); background: var(--gold);
+    box-shadow: 6px 6px 0 var(--ink);
+    margin-top: 1rem;
+  }
+  .final-result h3 {
+    font-family: 'Fraunces', serif; font-size: 2rem;
+    margin-bottom: 0.5rem; line-height: 1;
+  }
+  .final-result .score-big {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 3rem; font-weight: 700;
+    margin: 1rem 0; color: var(--red);
+  }
+
+  /* ============ CONVERSION TABLE ============ */
+  .conv-table {
+    width: 100%; border-collapse: collapse; margin: 0.6rem 0;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;
+  }
+  .conv-table th, .conv-table td {
+    border: 1px solid var(--ink); padding: 0.5rem;
+    text-align: left;
+  }
+  .conv-table th { background: var(--ink); color: var(--paper); }
+  .conv-table tr:nth-child(even) { background: var(--paper-deep); }
+
+  /* ============ FOOTER ============ */
+  footer {
+    border-top: 2px solid var(--ink); margin-top: 4rem;
+    padding: 2rem; text-align: center;
+    font-family: 'Fraunces', serif; font-style: italic;
+    color: var(--ink-soft); font-size: 0.9rem;
+  }
+  footer .signature {
+    display: inline-block; margin-top: 0.5rem;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--red); font-style: normal;
+  }
+
+  /* small-detail flair */
+  .star { color: var(--gold); }
+  .accent-red { color: var(--red); font-weight: 600; }
+  .accent-mint { color: var(--mint-deep); font-weight: 600; }
+
+  details summary {
+    cursor: pointer; font-family: 'Fraunces', serif;
+    font-weight: 600; padding: 0.4rem 0;
+    list-style: none;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before {
+    content: '▸'; display: inline-block; margin-right: 0.5rem;
+    transition: transform 0.2s; color: var(--red);
+  }
+  details[open] summary::before { transform: rotate(90deg); }
+
+  /* ============ FLOATING CALCULATOR ============ */
+  .calc-toggle {
+    position: fixed; bottom: 1.2rem; right: 1.2rem;
+    width: 56px; height: 56px;
+    background: var(--ink); color: var(--paper);
+    border: 2px solid var(--ink); cursor: pointer;
+    box-shadow: 4px 4px 0 var(--red);
+    font-size: 1.6rem; z-index: 100;
+    display: grid; place-items: center;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .calc-toggle:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--red);
+  }
+  .calc-toggle.hidden { display: none; }
+
+  .calc-panel {
+    position: fixed; bottom: 1.2rem; right: 1.2rem;
+    width: 280px; z-index: 99;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    display: none;
+    flex-direction: column;
+    user-select: none;
+  }
+  .calc-panel.open { display: flex; }
+
+  .calc-header {
+    background: var(--ink); color: var(--paper);
+    padding: 0.5rem 0.8rem;
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: move;
+    font-family: 'Fraunces', serif; font-weight: 600;
+    font-size: 0.95rem; letter-spacing: -0.01em;
+  }
+  .calc-header .icon-row { display: flex; gap: 0.4rem; }
+  .calc-header button {
+    background: transparent; border: 1px solid var(--paper);
+    color: var(--paper); width: 22px; height: 22px;
+    cursor: pointer; font-family: inherit;
+    font-size: 0.85rem; line-height: 1;
+    display: grid; place-items: center;
+    border-radius: 0;
+  }
+  .calc-header button:hover { background: var(--red); border-color: var(--red); }
+
+  .calc-display {
+    background: var(--paper-deep);
+    padding: 0.8rem 1rem;
+    border-bottom: 2px solid var(--ink);
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+  }
+  .calc-display .calc-expr {
+    font-size: 0.85rem; color: var(--ink-soft);
+    min-height: 1.1em; overflow-x: auto;
+    white-space: nowrap; direction: rtl;
+  }
+  .calc-display .calc-result {
+    font-size: 1.6rem; font-weight: 700;
+    color: var(--ink); line-height: 1.2;
+    overflow-x: auto; white-space: nowrap; direction: rtl;
+  }
+  .calc-display .calc-result.error {
+    color: var(--red); font-size: 1rem;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 0;
+    padding: 0;
+  }
+  .calc-btn {
+    background: var(--paper); border: 1px solid var(--line);
+    border-top: none; border-left: none;
+    padding: 0.85rem 0;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.05rem; font-weight: 500;
+    color: var(--ink);
+    transition: background 0.1s;
+  }
+  .calc-btn:hover { background: var(--paper-deep); }
+  .calc-btn:active { background: var(--gold); }
+  .calc-btn.op {
+    background: var(--paper-deep); color: var(--red);
+    font-weight: 700;
+  }
+  .calc-btn.op:hover { background: var(--gold); }
+  .calc-btn.fn {
+    background: var(--ink); color: var(--paper);
+    font-weight: 600; font-size: 0.9rem;
+  }
+  .calc-btn.fn:hover { background: var(--red); }
+  .calc-btn.equals {
+    background: var(--red); color: white;
+    grid-row: span 2;
+    font-size: 1.4rem; font-weight: 700;
+  }
+  .calc-btn.equals:hover { background: var(--red-deep); }
+  .calc-btn.zero { grid-column: span 2; }
+  .calc-btn:nth-child(4n) { border-right: none; }
+
+  @media (max-width: 540px) {
+    .calc-panel { width: calc(100vw - 2rem); right: 1rem; bottom: 5rem; }
+    .calc-toggle { bottom: 1rem; right: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-grid">
+    <div class="logo-mark">DS</div>
+    <div class="header-title">
+      <h1>Révisions <em>DS 8</em> — Mathématiques</h1>
+      <p>Cap. 6 · Scratch 2 · Cap. 7 · Cap. 8 — par M. Colomet</p>
+    </div>
+    <div class="exam-badge">
+      mar. 28 avr.<br>
+      <strong>12h00 → 13h00</strong>
+    </div>
+  </div>
+</header>
+
+<div class="score-bar">
+  <span><span class="label">Score:</span> <span class="val" id="score-val">0</span></span>
+  <span><span class="label">Réponses:</span> <span class="val" id="answered-val">0</span></span>
+  <span><span class="label">Précision:</span> <span class="val" id="accuracy-val">—</span></span>
+  <button class="reset-btn" onclick="resetAll()">RESET</button>
+</div>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-panel="pythagore"><span class="num">01</span>Pythagore (réciproque)</button>
+  <button class="tab-btn" data-panel="factoriser"><span class="num">02</span>Factoriser</button>
+  <button class="tab-btn" data-panel="grandeurs"><span class="num">03</span>Grandeurs &amp; vitesses</button>
+  <button class="tab-btn" data-panel="scratch"><span class="num">04</span>Scratch</button>
+  <button class="tab-btn" data-panel="quiz-final"><span class="num">05</span>Quiz final</button>
+</nav>
+
+<main>
+
+<!-- ============ PANEL 1: PYTHAGORE ============ -->
+<section class="panel active" id="pythagore">
+  <div class="panel-header">
+    <span class="chapter-tag">CHAP. 6</span>
+    <h2>La <em>réciproque</em> du théorème de Pythagore</h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="card theory">
+      <h3><span class="icon">▲</span>Le cours en 30 secondes</h3>
+      <p>La réciproque sert à <strong>démontrer qu'un triangle EST rectangle</strong> (pas à calculer un côté).</p>
+
+      <h4>Énoncé</h4>
+      <p>Soit ABC un triangle dont le <span class="highlight">plus grand côté</span> est BC.</p>
+      <ul>
+        <li>Si <code>BC² = AB² + AC²</code> → le triangle <span class="accent-mint">est rectangle en A</span></li>
+        <li>Si <code>BC² ≠ AB² + AC²</code> → le triangle <span class="accent-red">n'est pas rectangle</span></li>
+      </ul>
+      <p style="font-size: 0.88em; font-style: italic; margin-top: 0.5rem;">⚠️ Le sommet du <strong>droit angle</strong> est <strong>opposé</strong> au plus grand côté.</p>
+
+      <h4>La méthode en 4 lignes</h4>
+      <ol>
+        <li>« Le plus grand côté est <em>[XY]</em>. »</li>
+        <li>Calculer <code>(grand)²</code></li>
+        <li>Calculer <code>(autre)² + (autre)²</code></li>
+        <li>Conclure : « D'après la <em>réciproque</em>… »</li>
+      </ol>
+
+      <details>
+        <summary>Exemple corrigé (ex. 25 — triangle OUI)</summary>
+        <p style="margin-top: 0.5rem;">OU = 6 cm, OI = 4,8 cm, IU = 3,6 cm.</p>
+        <p>Le plus grand côté est OU.</p>
+        <p><code>OU² = 6² = 36</code></p>
+        <p><code>OI² + IU² = 4,8² + 3,6² = 23,04 + 12,96 = 36</code></p>
+        <p>Alors <code>OU² = OI² + IU²</code>.</p>
+        <p>Selon la réciproque, le triangle OUI est <strong>rectangle en I</strong>. ✓</p>
+      </details>
+    </div>
+
+    <div class="card game">
+      <h3><span class="icon">◆</span>Jeu — Triangle rectangle ?</h3>
+      <p>On te donne trois côtés. Indique si le triangle est rectangle, et où.</p>
+
+      <div class="game-display">
+        <span class="question-num" id="pyth-num">Question 1 / 8</span>
+        <svg class="triangle-svg" id="pyth-svg" viewBox="0 0 240 200"></svg>
+        <div id="pyth-question" style="font-family:'JetBrains Mono', monospace; font-size:1rem;"></div>
+      </div>
+
+      <div class="answer-grid" id="pyth-answers"></div>
+
+      <div class="feedback" id="pyth-feedback"></div>
+
+      <div class="progress-row">
+        <span>Pythagore — <span id="pyth-progress">0 / 8</span></span>
+        <button class="submit-btn secondary" onclick="newPythQuestion()">Question suivante →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PANEL 2: FACTORISER ============ -->
+<section class="panel" id="factoriser">
+  <div class="panel-header">
+    <span class="chapter-tag">CHAP. 7</span>
+    <h2>Factoriser : du <em>plus</em> au <em>fois</em></h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="card theory">
+      <h3><span class="icon">∑</span>Le cours en 30 secondes</h3>
+      <p><strong>Factoriser</strong> = écrire une somme/différence sous forme d'un <span class="highlight">produit</span>.</p>
+
+      <p class="formula">k·a + k·b = k·(a + b)<br>k·a − k·b = k·(a − b)</p>
+
+      <h4>Trouver le facteur commun</h4>
+      <ul>
+        <li><strong>Coefficients</strong> : prendre le PGCD</li>
+        <li><strong>Lettres</strong> : prendre la lettre commune avec le <em>plus petit</em> exposant</li>
+      </ul>
+
+      <h4>Exemples du cours</h4>
+      <ul style="font-family:'JetBrains Mono', monospace; font-size: 0.92rem;">
+        <li>3x + 9 = <span class="accent-mint">3(x + 3)</span></li>
+        <li>−4x + 12 = <span class="accent-mint">−4(x − 3)</span></li>
+        <li>−7x² + x = <span class="accent-mint">x(−7x + 1)</span></li>
+        <li>2xy + 6y = <span class="accent-mint">2y(x + 3)</span></li>
+        <li>12xyz + 32xy = <span class="accent-mint">4xy(3z + 8)</span></li>
+        <li>30x²y − 45xy = <span class="accent-mint">15xy(2x − 3)</span></li>
+      </ul>
+
+      <details>
+        <summary>⚠️ Mode expert — factoriser le plus possible</summary>
+        <p style="margin-top: 0.5rem;">36x² + 18x : ne pas s'arrêter à 9x(4x+2). Le 4x+2 a encore un 2 commun !</p>
+        <p>Réponse maximale : <span class="accent-mint">18x(2x + 1)</span></p>
+      </details>
+    </div>
+
+    <div class="card game">
+      <h3><span class="icon">◆</span>Jeu — Trouve la factorisation</h3>
+      <p>Choisis la bonne forme factorisée.</p>
+
+      <div class="game-display">
+        <span class="question-num" id="fact-num">Question 1 / 10</span>
+        <div class="expression" id="fact-expression">…</div>
+        <div style="font-size: 0.85rem; color: var(--ink-soft); font-style: italic;" id="fact-hint"></div>
+      </div>
+
+      <div class="answer-grid" id="fact-answers"></div>
+
+      <div class="feedback" id="fact-feedback"></div>
+
+      <div class="progress-row">
+        <span>Factoriser — <span id="fact-progress">0 / 10</span></span>
+        <button class="submit-btn secondary" onclick="newFactQuestion()">Question suivante →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PANEL 3: GRANDEURS ============ -->
+<section class="panel" id="grandeurs">
+  <div class="panel-header">
+    <span class="chapter-tag">CHAP. 8</span>
+    <h2>Grandeurs, <em>vitesses</em> &amp; conversions</h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="card theory">
+      <h3><span class="icon">⚡</span>Le cours en 30 secondes</h3>
+
+      <h4>Grandeurs simples vs composées</h4>
+      <p><strong>Simples</strong> : longueur (m), masse (g), temps (s), tension (V), prix (€).</p>
+      <p><strong>Produit</strong> (× ) : énergie = puissance × temps → <code>W·h</code></p>
+      <p><strong>Quotient</strong> (÷) : vitesse = d ÷ t → <code>m/s</code> ; masse volumique = m ÷ V → <code>kg/m³</code></p>
+
+      <h4>La vitesse — formules sacrées</h4>
+      <p class="formula">v = d / t · · · d = v × t · · · t = d / v</p>
+
+      <h4>Conversions clés</h4>
+      <table class="conv-table">
+        <tr><th>De</th><th>À</th><th>×</th></tr>
+        <tr><td>km/h</td><td>m/s</td><td>÷ 3,6</td></tr>
+        <tr><td>m/s</td><td>km/h</td><td>× 3,6</td></tr>
+        <tr><td>g/cm³</td><td>kg/m³</td><td>× 1000</td></tr>
+        <tr><td>L/min</td><td>m³/h</td><td>× 0,06</td></tr>
+        <tr><td>W</td><td>kW</td><td>÷ 1000</td></tr>
+      </table>
+
+      <h4>Proportionnalité graphique</h4>
+      <p>Deux conditions : <strong>(1)</strong> droite <em>et</em> <strong>(2)</strong> qui passe par <em>l'origine</em>. Si une seule manque → pas proportionnel.</p>
+    </div>
+
+    <div class="card game">
+      <h3><span class="icon">◆</span>Jeu — Vitesse &amp; conversions</h3>
+      <p>Calcule la bonne valeur. Tape ta réponse numérique.</p>
+
+      <div class="game-display">
+        <span class="question-num" id="gr-num">Question 1 / 10</span>
+        <div id="gr-question" style="font-size: 1rem; line-height: 1.5;"></div>
+        <div class="input-row" style="justify-content: center; margin-top: 1rem;">
+          <input type="number" step="any" id="gr-input" placeholder="…" />
+          <span id="gr-unit" style="font-family: 'JetBrains Mono', monospace; font-weight: 600;"></span>
+          <button class="submit-btn" onclick="checkGrandeurAnswer()">Valider</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="gr-feedback"></div>
+
+      <div class="progress-row">
+        <span>Grandeurs — <span id="gr-progress">0 / 10</span></span>
+        <button class="submit-btn secondary" onclick="newGrandeurQuestion()">Question suivante →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PANEL 4: SCRATCH ============ -->
+<section class="panel" id="scratch">
+  <div class="panel-header">
+    <span class="chapter-tag">SCRATCH 2</span>
+    <h2>Scratch : <em>déplacements</em> &amp; figures</h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="card theory">
+      <h3><span class="icon">🐱</span>Le cours en 30 secondes</h3>
+      <p>Scène <code>480 × 360</code> px, origine au centre. Coordonnées <code>(x ; y)</code>.</p>
+
+      <h4>S'orienter à…</h4>
+      <ul>
+        <li><code>90°</code> → droite ➡️</li>
+        <li><code>−90°</code> → gauche ⬅️</li>
+        <li><code>0°</code> → haut ⬆️</li>
+        <li><code>180°</code> → bas ⬇️</li>
+      </ul>
+
+      <h4>⭐ La règle d'or des polygones</h4>
+      <p>Si on veut un angle <em>intérieur</em> de <code>α°</code>, le lutin doit <strong>tourner de (180 − α)°</strong> (l'angle extérieur).</p>
+
+      <table class="conv-table">
+        <tr><th>Figure</th><th>Angle int.</th><th>Tourner</th><th>×</th></tr>
+        <tr><td>Carré</td><td>90°</td><td>90°</td><td>4</td></tr>
+        <tr><td>Triangle équil.</td><td>60°</td><td><strong>120°</strong></td><td>3</td></tr>
+        <tr><td>Hexagone rég.</td><td>120°</td><td>60°</td><td>6</td></tr>
+        <tr><td>Pentagone rég.</td><td>108°</td><td>72°</td><td>5</td></tr>
+      </table>
+
+      <details>
+        <summary>Astuce parallélogramme</summary>
+        <p style="margin-top: 0.5rem;">Si angles 60°/120° → tourner alternativement de 120° puis 60°.</p>
+        <p>Si on demande un <strong>losange</strong> au script paramétré : longueur identique, n'importe quel angle.</p>
+        <p>Si on demande un <strong>carré</strong> : longueur identique <em>et</em> angle = 90°.</p>
+      </details>
+    </div>
+
+    <div class="card game">
+      <h3><span class="icon">◆</span>Jeu — Quel script trace quoi ?</h3>
+      <p>Lis le script et choisis la figure tracée.</p>
+
+      <div class="game-display">
+        <span class="question-num" id="scratch-num">Question 1 / 8</span>
+        <div class="scratch-script" id="scratch-script"></div>
+        <div style="font-size: 0.85rem; color: var(--ink-soft); font-style: italic;" id="scratch-hint"></div>
+      </div>
+
+      <div class="answer-grid" id="scratch-answers"></div>
+
+      <div class="feedback" id="scratch-feedback"></div>
+
+      <div class="progress-row">
+        <span>Scratch — <span id="scratch-progress">0 / 8</span></span>
+        <button class="submit-btn secondary" onclick="newScratchQuestion()">Question suivante →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PANEL 5: QUIZ FINAL ============ -->
+<section class="panel" id="quiz-final">
+  <div class="panel-header">
+    <span class="chapter-tag">DS BLANC</span>
+    <h2>Quiz final — <em>tout le programme</em></h2>
+  </div>
+
+  <div class="card theory" style="max-width: 720px; margin: 0 auto;">
+    <h3><span class="icon">★</span>Mode examen</h3>
+    <p>15 questions tirées au hasard sur les 4 chapitres. Pas de question suivante avant d'avoir validé. Bonne chance !</p>
+
+    <div id="final-start-section">
+      <div style="text-align: center; padding: 2rem 0;">
+        <button class="submit-btn" style="font-size: 1.1rem; padding: 1rem 2rem;" onclick="startFinalQuiz()">
+          🎯 Lancer le DS blanc
+        </button>
+      </div>
+    </div>
+
+    <div id="final-quiz-section" style="display: none;">
+      <div class="final-progress"><div class="final-progress-fill" id="final-progress-fill"></div></div>
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; text-align: center; margin-bottom: 1rem;">
+        Question <span id="final-q-num">1</span> / 15 — Score : <span id="final-q-score">0</span>
+      </div>
+
+      <div class="game-display" style="background: white;">
+        <div id="final-question" style="font-size: 1rem; line-height: 1.5;"></div>
+        <div id="final-input-area" style="margin-top: 1rem;"></div>
+      </div>
+
+      <div class="feedback" id="final-feedback"></div>
+
+      <div style="text-align: center; margin-top: 1rem;">
+        <button class="submit-btn" id="final-next-btn" onclick="nextFinalQuestion()" style="display: none;">
+          Question suivante →
+        </button>
+      </div>
+    </div>
+
+    <div id="final-result-section" style="display: none;"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Bonne chance pour le DS du 28 avril 🍀<br>
+  <span class="signature">— Lycée Français Molière · Mathématiques 4ᵉ —</span>
+</footer>
+
+<!-- ============ FLOATING CALCULATOR ============ -->
+<button class="calc-toggle" id="calc-toggle" title="Ouvrir la calculatrice" onclick="toggleCalc()">🧮</button>
+
+<div class="calc-panel" id="calc-panel">
+  <div class="calc-header" id="calc-drag-handle">
+    <span>Calculatrice</span>
+    <div class="icon-row">
+      <button onclick="toggleCalc()" title="Fermer">×</button>
+    </div>
+  </div>
+
+  <div class="calc-display">
+    <div class="calc-expr" id="calc-expr">&nbsp;</div>
+    <div class="calc-result" id="calc-result">0</div>
+  </div>
+
+  <div class="calc-grid">
+    <button class="calc-btn fn" onclick="calcClear()">C</button>
+    <button class="calc-btn fn" onclick="calcBackspace()">⌫</button>
+    <button class="calc-btn fn" onclick="calcSquare()">x²</button>
+    <button class="calc-btn fn" onclick="calcSqrt()">√</button>
+
+    <button class="calc-btn op" onclick="calcInput('(')">(</button>
+    <button class="calc-btn op" onclick="calcInput(')')">)</button>
+    <button class="calc-btn op" onclick="calcInput('÷')">÷</button>
+    <button class="calc-btn op" onclick="calcInput('×')">×</button>
+
+    <button class="calc-btn" onclick="calcInput('7')">7</button>
+    <button class="calc-btn" onclick="calcInput('8')">8</button>
+    <button class="calc-btn" onclick="calcInput('9')">9</button>
+    <button class="calc-btn op" onclick="calcInput('−')">−</button>
+
+    <button class="calc-btn" onclick="calcInput('4')">4</button>
+    <button class="calc-btn" onclick="calcInput('5')">5</button>
+    <button class="calc-btn" onclick="calcInput('6')">6</button>
+    <button class="calc-btn op" onclick="calcInput('+')">+</button>
+
+    <button class="calc-btn" onclick="calcInput('1')">1</button>
+    <button class="calc-btn" onclick="calcInput('2')">2</button>
+    <button class="calc-btn" onclick="calcInput('3')">3</button>
+    <button class="calc-btn equals" onclick="calcEquals()">=</button>
+
+    <button class="calc-btn zero" onclick="calcInput('0')">0</button>
+    <button class="calc-btn" onclick="calcInput('.')">.</button>
+  </div>
+</div>
+
+<script>
+/* ================================================
+   GLOBAL STATE & SCORE
+   ================================================ */
+let totalScore = 0, totalAnswered = 0, totalCorrect = 0;
+function updateScoreBar() {
+  document.getElementById('score-val').textContent = totalScore;
+  document.getElementById('answered-val').textContent = totalAnswered;
+  document.getElementById('accuracy-val').textContent =
+    totalAnswered === 0 ? '—' : Math.round(100 * totalCorrect / totalAnswered) + '%';
+}
+function awardPoint(correct, points = 1) {
+  totalAnswered++;
+  if (correct) { totalScore += points; totalCorrect++; }
+  updateScoreBar();
+}
+function resetAll() {
+  if (!confirm('Réinitialiser tous les scores ?')) return;
+  totalScore = 0; totalAnswered = 0; totalCorrect = 0;
+  pythCount = 0; pythCorrect = 0;
+  factCount = 0; factCorrect = 0;
+  grCount = 0; grCorrect = 0;
+  scrCount = 0; scrCorrect = 0;
+  updateScoreBar();
+  newPythQuestion(); newFactQuestion(); newGrandeurQuestion(); newScratchQuestion();
+  document.getElementById('final-start-section').style.display = 'block';
+  document.getElementById('final-quiz-section').style.display = 'none';
+  document.getElementById('final-result-section').style.display = 'none';
+  updateProgressLabels();
+}
+
+/* ================================================
+   TAB NAVIGATION
+   ================================================ */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.panel).classList.add('active');
+  });
+});
+
+/* ================================================
+   1. PYTHAGORE GAME
+   ================================================ */
+let pythCount = 0, pythCorrect = 0;
+const PYTH_TOTAL = 8;
+
+// Pre-built triangle data: rectangle ones + non-rectangle ones
+const pythTriangles = [
+  // Rectangle (a² + b² = c²)
+  { sides: [3, 4, 5], rect: true },
+  { sides: [6, 8, 10], rect: true },
+  { sides: [5, 12, 13], rect: true },
+  { sides: [8, 15, 17], rect: true },
+  { sides: [9, 12, 15], rect: true },
+  { sides: [4.8, 3.6, 6], rect: true }, // ex. 25 OUI
+  { sides: [7, 24, 25], rect: true },
+  // Not rectangle
+  { sides: [5, 7, 9], rect: false },
+  { sides: [6, 8, 11], rect: false },
+  { sides: [4, 6, 8], rect: false },
+  { sides: [5, 6, 8], rect: false },
+  { sides: [2, 2.8, 3.9], rect: false }, // ex. 27
+  { sides: [2.4, 6.5, 6.9], rect: false }, // ex. 26 PCB
+  { sides: [3, 5, 7], rect: false },
+];
+
+function shuffle(arr) { return arr.slice().sort(() => Math.random() - 0.5); }
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+let currentPyth = null;
+
+function drawTriangle(sides) {
+  const [a, b, c] = sides.slice().sort((x,y)=>x-y);
+  // Use law of cosines to draw
+  const cosA = (a*a + c*c - b*b) / (2*a*c);
+  const ang = Math.acos(Math.max(-1, Math.min(1, cosA)));
+  const scale = 200 / Math.max(a, b, c);
+  const x1 = 20, y1 = 170;
+  const x2 = x1 + c * scale, y2 = y1;
+  const x3 = x1 + a * scale * Math.cos(ang), y3 = y1 - a * scale * Math.sin(ang);
+
+  const svg = document.getElementById('pyth-svg');
+  svg.innerHTML = `
+    <polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}"
+             fill="rgba(232,185,74,0.25)" stroke="#15131a" stroke-width="2"/>
+    <text x="${(x1+x2)/2}" y="${y1+18}" font-family="JetBrains Mono" font-size="13" text-anchor="middle">${c}</text>
+    <text x="${(x1+x3)/2 - 14}" y="${(y1+y3)/2}" font-family="JetBrains Mono" font-size="13" text-anchor="middle">${a}</text>
+    <text x="${(x2+x3)/2 + 14}" y="${(y2+y3)/2}" font-family="JetBrains Mono" font-size="13" text-anchor="middle">${b}</text>
+    <circle cx="${x1}" cy="${y1}" r="3" fill="#15131a"/>
+    <circle cx="${x2}" cy="${y2}" r="3" fill="#15131a"/>
+    <circle cx="${x3}" cy="${y3}" r="3" fill="#15131a"/>
+  `;
+}
+
+function newPythQuestion() {
+  if (pythCount >= PYTH_TOTAL) {
+    document.getElementById('pyth-question').innerHTML =
+      `<strong>Terminé !</strong> ${pythCorrect}/${PYTH_TOTAL} bonnes réponses. Recharge la page pour rejouer.`;
+    document.getElementById('pyth-svg').innerHTML = '';
+    document.getElementById('pyth-answers').innerHTML = '';
+    return;
+  }
+  pythCount++;
+  document.getElementById('pyth-num').textContent = `Question ${pythCount} / ${PYTH_TOTAL}`;
+  currentPyth = pickRandom(pythTriangles);
+  const sides = currentPyth.sides;
+  drawTriangle(sides);
+  document.getElementById('pyth-question').innerHTML =
+    `Côtés : <strong>${sides[0]} cm</strong> · <strong>${sides[1]} cm</strong> · <strong>${sides[2]} cm</strong>. Triangle rectangle ?`;
+
+  document.getElementById('pyth-feedback').classList.remove('show');
+
+  const answers = ['Oui, rectangle ✓', 'Non, pas rectangle ✗'];
+  const grid = document.getElementById('pyth-answers');
+  grid.innerHTML = '';
+  answers.forEach((txt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = txt;
+    btn.onclick = () => evalPyth(i === 0);
+    grid.appendChild(btn);
+  });
+  updateProgressLabels();
+}
+
+function evalPyth(saidRect) {
+  const correct = saidRect === currentPyth.rect;
+  const sides = currentPyth.sides.slice().sort((x,y)=>x-y);
+  const [a, b, c] = sides; // c largest
+  const csq = (c*c).toFixed(2).replace(/\.?0+$/, '');
+  const sumsq = (a*a + b*b).toFixed(2).replace(/\.?0+$/, '');
+
+  const fb = document.getElementById('pyth-feedback');
+  let html = '';
+  if (correct) {
+    pythCorrect++;
+    html = `<strong>✓ Correct !</strong> `;
+  } else {
+    html = `<strong>✗ Pas cette fois.</strong> `;
+  }
+  html += `Plus grand côté : <code>${c}</code>. <code>${c}² = ${csq}</code>, <code>${a}² + ${b}² = ${sumsq}</code>. `;
+  if (currentPyth.rect) {
+    html += `Donc <code>${c}² = ${a}² + ${b}²</code> → triangle <strong>rectangle</strong>.`;
+  } else {
+    html += `Donc <code>${c}² ≠ ${a}² + ${b}²</code> → <strong>pas rectangle</strong>.`;
+  }
+  fb.innerHTML = html;
+  fb.className = 'feedback show ' + (correct ? 'correct' : 'wrong');
+
+  // Disable buttons & highlight
+  Array.from(document.getElementById('pyth-answers').children).forEach((btn, i) => {
+    btn.disabled = true;
+    const isRectBtn = i === 0;
+    if (isRectBtn === currentPyth.rect) btn.classList.add('correct');
+    else if (i === (saidRect ? 0 : 1) && !correct) btn.classList.add('wrong');
+  });
+
+  awardPoint(correct);
+  updateProgressLabels();
+}
+
+/* ================================================
+   2. FACTORISER GAME
+   ================================================ */
+let factCount = 0, factCorrect = 0;
+const FACT_TOTAL = 10;
+
+const factQuestions = [
+  { expr: '3x + 9', hint: 'PGCD(3, 9) = 3', answer: '3(x + 3)',
+    options: ['3(x + 3)', '3(x + 9)', 'x(3 + 9)', '3x(1 + 3)'] },
+  { expr: '4x + 8', hint: 'PGCD(4, 8) = 4', answer: '4(x + 2)',
+    options: ['2(2x + 4)', '4(x + 2)', '4x(1 + 2)', '8(x/2 + 1)'] },
+  { expr: '−4x + 12', hint: 'Mettre −4 en facteur', answer: '−4(x − 3)',
+    options: ['−4(x + 3)', '−4(x − 3)', '4(−x + 3)', '−4(x − 12)'] },
+  { expr: '−7x² + x', hint: 'Lettre commune : x', answer: 'x(−7x + 1)',
+    options: ['x(−7x + 1)', '−7x(x + 1)', 'x(−7x − 1)', 'x²(−7 + 1)'] },
+  { expr: '2xy + 6y', hint: 'Facteurs communs : 2 et y', answer: '2y(x + 3)',
+    options: ['2y(x + 3)', '2(xy + 3y)', 'y(2x + 6)', '6y(x + 1)'] },
+  { expr: '12xyz + 32xy', hint: 'PGCD(12,32)=4 ; commun : xy', answer: '4xy(3z + 8)',
+    options: ['4xy(3z + 8)', '4(3xyz + 8xy)', '12xy(z + 32/12)', 'xy(12z + 32)'] },
+  { expr: '30x²y − 45xy', hint: 'PGCD(30,45)=15 ; commun : xy', answer: '15xy(2x − 3)',
+    options: ['15xy(2x − 3)', '15x(2xy − 3y)', '5xy(6x − 9)', '15xy(2x + 3)'] },
+  { expr: '7x² − 2x', hint: 'Commun : x', answer: 'x(7x − 2)',
+    options: ['x(7x − 2)', '7x(x − 2)', 'x(7x + 2)', '2x(7x/2 − 1)'] },
+  { expr: '6y + 9', hint: 'PGCD(6,9) = 3', answer: '3(2y + 3)',
+    options: ['3(2y + 3)', '6(y + 3/2)', '3(2y + 9)', 'y(6 + 9/y)'] },
+  { expr: '5t³ + 25t', hint: 'Commun : 5t', answer: '5t(t² + 5)',
+    options: ['5t(t² + 5)', '5t³(1 + 5/t²)', '5(t³ + 5t)', 't(5t² + 25)'] },
+  { expr: '36x² + 18x', hint: 'Mode expert : ne pas s\'arrêter à 9x !', answer: '18x(2x + 1)',
+    options: ['18x(2x + 1)', '9x(4x + 2)', '6x(6x + 3)', '36x(x + 1/2)'] },
+  { expr: '9x − 63x²', hint: 'Mode expert : commun maximal 9x', answer: '9x(1 − 7x)',
+    options: ['9x(1 − 7x)', '3x(3 − 21x)', '9(x − 7x²)', 'x(9 − 63x)'] },
+];
+
+let currentFact = null;
+
+function newFactQuestion() {
+  if (factCount >= FACT_TOTAL) {
+    document.getElementById('fact-expression').textContent = '✓ Terminé';
+    document.getElementById('fact-hint').textContent = `${factCorrect}/${FACT_TOTAL} bonnes réponses.`;
+    document.getElementById('fact-answers').innerHTML = '';
+    return;
+  }
+  factCount++;
+  document.getElementById('fact-num').textContent = `Question ${factCount} / ${FACT_TOTAL}`;
+  currentFact = pickRandom(factQuestions);
+  document.getElementById('fact-expression').textContent = currentFact.expr;
+  document.getElementById('fact-hint').textContent = currentFact.hint;
+  document.getElementById('fact-feedback').classList.remove('show');
+
+  const grid = document.getElementById('fact-answers');
+  grid.innerHTML = '';
+  shuffle(currentFact.options).forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = opt;
+    btn.onclick = () => evalFact(opt, btn);
+    grid.appendChild(btn);
+  });
+  updateProgressLabels();
+}
+
+function evalFact(picked, btn) {
+  const correct = picked === currentFact.answer;
+  const fb = document.getElementById('fact-feedback');
+  if (correct) {
+    factCorrect++;
+    fb.innerHTML = `<strong>✓ Excellent !</strong> ${currentFact.expr} = ${currentFact.answer}`;
+    fb.className = 'feedback show correct';
+  } else {
+    fb.innerHTML = `<strong>✗ Non.</strong> La bonne réponse : ${currentFact.expr} = <code>${currentFact.answer}</code>. ${currentFact.hint}`;
+    fb.className = 'feedback show wrong';
+  }
+  Array.from(document.getElementById('fact-answers').children).forEach(b => {
+    b.disabled = true;
+    if (b.textContent === currentFact.answer) b.classList.add('correct');
+    else if (b === btn && !correct) b.classList.add('wrong');
+  });
+  awardPoint(correct);
+  updateProgressLabels();
+}
+
+/* ================================================
+   3. GRANDEURS GAME
+   ================================================ */
+let grCount = 0, grCorrect = 0;
+const GR_TOTAL = 10;
+
+const grandeurQuestions = [
+  { q: 'Une voiture parcourt <strong>120 km en 2 h</strong>. Quelle est sa vitesse moyenne ?',
+    unit: 'km/h', answer: 60, tol: 0.1 },
+  { q: 'Convertir <strong>72 km/h</strong> en m/s.',
+    unit: 'm/s', answer: 20, tol: 0.1 },
+  { q: 'Convertir <strong>5 m/s</strong> en km/h.',
+    unit: 'km/h', answer: 18, tol: 0.1 },
+  { q: 'Convertir <strong>180 km/h</strong> en m/s.',
+    unit: 'm/s', answer: 50, tol: 0.1 },
+  { q: 'Pierre marche à <strong>6 km/h</strong>. Combien de temps pour 21 km ?',
+    unit: 'h', answer: 3.5, tol: 0.05 },
+  { q: 'Carl fait 400 m en 2 min. Vitesse en <strong>m/min</strong> ?',
+    unit: 'm/min', answer: 200, tol: 1 },
+  { q: 'Carl fait 400 m en 2 min. Vitesse en <strong>km/h</strong> ?',
+    unit: 'km/h', answer: 12, tol: 0.1 },
+  { q: 'Convertir <strong>8000 kg/m³</strong> en g/cm³.',
+    unit: 'g/cm³', answer: 8, tol: 0.05 },
+  { q: 'Un radiateur de <strong>1500 W</strong> fonctionne <strong>2 h 30</strong>. Énergie en kWh ?',
+    unit: 'kWh', answer: 3.75, tol: 0.05 },
+  { q: 'Un radiateur de <strong>1500 W</strong> fonctionne <strong>2 h 30</strong>. Énergie en Wh ?',
+    unit: 'Wh', answer: 3750, tol: 5 },
+  { q: 'Une voiture roule à 23 km en 12 min. Vitesse en <strong>km/h</strong> ?',
+    unit: 'km/h', answer: 115, tol: 0.5 },
+  { q: 'Convertir <strong>277 g/cm³</strong> en kg/m³.',
+    unit: 'kg/m³', answer: 277000, tol: 100 },
+  { q: 'Adrienne marche à 7 km/h. Vitesse en <strong>m/s</strong> ? (arrondi 0,01)',
+    unit: 'm/s', answer: 1.94, tol: 0.05 },
+  { q: 'Volume d\'un cylindre : R = 4 cm, h = 150 cm. Volume en cm³ (en multiples de π) ? Donne le coefficient.',
+    unit: '× π cm³', answer: 2400, tol: 5 },
+];
+
+let currentGr = null;
+
+function newGrandeurQuestion() {
+  if (grCount >= GR_TOTAL) {
+    document.getElementById('gr-question').innerHTML =
+      `<strong>Terminé !</strong> ${grCorrect}/${GR_TOTAL} bonnes réponses.`;
+    document.getElementById('gr-input').disabled = true;
+    return;
+  }
+  grCount++;
+  document.getElementById('gr-num').textContent = `Question ${grCount} / ${GR_TOTAL}`;
+  currentGr = pickRandom(grandeurQuestions);
+  document.getElementById('gr-question').innerHTML = currentGr.q;
+  document.getElementById('gr-unit').textContent = currentGr.unit;
+  document.getElementById('gr-input').value = '';
+  document.getElementById('gr-input').disabled = false;
+  document.getElementById('gr-input').focus();
+  document.getElementById('gr-feedback').classList.remove('show');
+  updateProgressLabels();
+}
+
+function checkGrandeurAnswer() {
+  const val = parseFloat(document.getElementById('gr-input').value.replace(',', '.'));
+  if (isNaN(val)) {
+    alert('Tape un nombre.'); return;
+  }
+  const correct = Math.abs(val - currentGr.answer) <= currentGr.tol;
+  const fb = document.getElementById('gr-feedback');
+  if (correct) {
+    grCorrect++;
+    fb.innerHTML = `<strong>✓ Bravo !</strong> ${val} ${currentGr.unit} est correct.`;
+    fb.className = 'feedback show correct';
+  } else {
+    fb.innerHTML = `<strong>✗ Non.</strong> La bonne réponse : <code>${currentGr.answer} ${currentGr.unit}</code>.`;
+    fb.className = 'feedback show wrong';
+  }
+  document.getElementById('gr-input').disabled = true;
+  awardPoint(correct);
+  updateProgressLabels();
+}
+// Enter to submit
+document.getElementById('gr-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.target.disabled) checkGrandeurAnswer();
+});
+
+/* ================================================
+   4. SCRATCH GAME
+   ================================================ */
+let scrCount = 0, scrCorrect = 0;
+const SCR_TOTAL = 8;
+
+const scratchQuestions = [
+  {
+    script: [
+      { t: 'event', s: '⚑ quand drapeau cliqué' },
+      { t: 'pen', s: 'stylo en position d\'écriture' },
+      { t: 'control', s: 'répéter 4 fois' },
+      { t: 'motion', s: '  avancer de 100 pas', indent: 1 },
+      { t: 'motion', s: '  tourner ↺ de 90°', indent: 1 },
+    ],
+    hint: '4 répétitions, tourner 90°',
+    answer: 'Carré',
+    options: ['Carré', 'Triangle équilatéral', 'Hexagone', 'Pentagone']
+  },
+  {
+    script: [
+      { t: 'event', s: '⚑ quand drapeau cliqué' },
+      { t: 'control', s: 'répéter 3 fois' },
+      { t: 'motion', s: '  avancer de 100 pas', indent: 1 },
+      { t: 'motion', s: '  tourner ↺ de 120°', indent: 1 },
+    ],
+    hint: '3 fois, 120° → 60° intérieur',
+    answer: 'Triangle équilatéral',
+    options: ['Carré', 'Triangle équilatéral', 'Hexagone', 'Triangle isocèle']
+  },
+  {
+    script: [
+      { t: 'event', s: '⚑ quand drapeau cliqué' },
+      { t: 'control', s: 'répéter 6 fois' },
+      { t: 'motion', s: '  avancer de 80 pas', indent: 1 },
+      { t: 'motion', s: '  tourner ↺ de 60°', indent: 1 },
+    ],
+    hint: '6 fois, 60° extérieur → 120° intérieur',
+    answer: 'Hexagone régulier',
+    options: ['Hexagone régulier', 'Carré', 'Octogone', 'Triangle équilatéral']
+  },
+  {
+    script: [
+      { t: 'event', s: '⚑ quand drapeau cliqué' },
+      { t: 'control', s: 'répéter 5 fois' },
+      { t: 'motion', s: '  avancer de 100 pas', indent: 1 },
+      { t: 'motion', s: '  tourner ↺ de 72°', indent: 1 },
+    ],
+    hint: '5 × 72° = 360°',
+    answer: 'Pentagone régulier',
+    options: ['Pentagone régulier', 'Hexagone régulier', 'Étoile', 'Carré']
+  },
+  {
+    script: [
+      { t: 'event', s: '⚑ quand drapeau cliqué' },
+      { t: 'motion', s: 'avancer de 35 pas' },
+      { t: 'motion', s: 'tourner ↺ de 60°' },
+      { t: 'motion', s: 'avancer de 20 pas' },
+      { t: 'motion', s: 'tourner ↺ de 120°' },
+      { t: 'motion', s: 'avancer de 35 pas' },
+      { t: 'motion', s: 'tourner ↺ de 60°' },
+      { t: 'motion', s: 'avancer de 20 pas' },
+    ],
+    hint: 'Côtés alternés, angles 60°/120°',
+    answer: 'Parallélogramme',
+    options: ['Parallélogramme', 'Carré', 'Triangle', 'Hexagone']
+  },
+  {
+    script: [
+      { t: 'event', s: '⚑ quand touche espace' },
+      { t: 'motion', s: 'aller à x: 0 y: 0' },
+      { t: 'motion', s: 's\'orienter à 90' },
+      { t: 'pen', s: 'effacer tout' },
+    ],
+    hint: 'Réinitialisation',
+    answer: 'Script d\'initialisation (rien tracé)',
+    options: ['Script d\'initialisation (rien tracé)', 'Carré', 'Ligne droite', 'Spirale']
+  },
+  {
+    script: [
+      { t: 'event', s: '⚑ quand drapeau cliqué' },
+      { t: 'motion', s: 's\'orienter à 90°' },
+      { t: 'motion', s: 'tourner ↺ de 90°' },
+      { t: 'control', s: 'répéter 4 fois' },
+      { t: 'motion', s: '  avancer de 5 pas', indent: 1 },
+      { t: 'motion', s: '  tourner ↻ de 90°', indent: 1 },
+      { t: 'motion', s: '  avancer de 5 pas', indent: 1 },
+    ],
+    hint: 'Direction inverse à chaque tour : carré déplacé',
+    answer: 'Petit carré (côté 5)',
+    options: ['Petit carré (côté 5)', 'Octogone', 'Spirale', 'Pas de figure']
+  },
+  {
+    script: [
+      { t: 'event', s: '⚑ quand drapeau cliqué' },
+      { t: 'control', s: 'répéter 3 fois' },
+      { t: 'motion', s: '  avancer de 100 pas', indent: 1 },
+      { t: 'motion', s: '  tourner ↺ de 120°', indent: 1 },
+      { t: 'control', s: 'répéter 3 fois' },
+      { t: 'motion', s: '  avancer de 100 pas', indent: 1 },
+      { t: 'motion', s: '  tourner ↻ de 120°', indent: 1 },
+    ],
+    hint: 'Brevet 2024 : deux triangles, dans deux sens',
+    answer: 'Losange / cerf-volant (2 triangles)',
+    options: ['Losange / cerf-volant (2 triangles)', 'Hexagone', 'Étoile à 6 branches', 'Carré']
+  },
+];
+
+let currentScr = null;
+
+function renderScratchScript(script) {
+  return script.map(b => {
+    const cls = b.t || 'motion';
+    return `<span class="scratch-line"><span class="scratch-block ${cls}">${b.s}</span></span>`;
+  }).join('');
+}
+
+function newScratchQuestion() {
+  if (scrCount >= SCR_TOTAL) {
+    document.getElementById('scratch-script').innerHTML = '✓ Terminé';
+    document.getElementById('scratch-hint').textContent = `${scrCorrect}/${SCR_TOTAL} bonnes réponses.`;
+    document.getElementById('scratch-answers').innerHTML = '';
+    return;
+  }
+  scrCount++;
+  document.getElementById('scratch-num').textContent = `Question ${scrCount} / ${SCR_TOTAL}`;
+  currentScr = pickRandom(scratchQuestions);
+  document.getElementById('scratch-script').innerHTML = renderScratchScript(currentScr.script);
+  document.getElementById('scratch-hint').textContent = '💡 ' + currentScr.hint;
+  document.getElementById('scratch-feedback').classList.remove('show');
+
+  const grid = document.getElementById('scratch-answers');
+  grid.innerHTML = '';
+  shuffle(currentScr.options).forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = opt;
+    btn.onclick = () => evalScratch(opt, btn);
+    grid.appendChild(btn);
+  });
+  updateProgressLabels();
+}
+
+function evalScratch(picked, btn) {
+  const correct = picked === currentScr.answer;
+  const fb = document.getElementById('scratch-feedback');
+  if (correct) {
+    scrCorrect++;
+    fb.innerHTML = `<strong>✓ Parfait !</strong> Le script trace : ${currentScr.answer}.`;
+    fb.className = 'feedback show correct';
+  } else {
+    fb.innerHTML = `<strong>✗ Non.</strong> Le script trace : <strong>${currentScr.answer}</strong>. ${currentScr.hint}.`;
+    fb.className = 'feedback show wrong';
+  }
+  Array.from(document.getElementById('scratch-answers').children).forEach(b => {
+    b.disabled = true;
+    if (b.textContent === currentScr.answer) b.classList.add('correct');
+    else if (b === btn && !correct) b.classList.add('wrong');
+  });
+  awardPoint(correct);
+  updateProgressLabels();
+}
+
+/* ================================================
+   5. FINAL QUIZ
+   ================================================ */
+let finalQuestions = [];
+let finalIdx = 0;
+let finalScore = 0;
+const FINAL_TOTAL = 15;
+
+function buildFinalQuestions() {
+  const pool = [];
+  // Pythagore type
+  pythTriangles.forEach(t => {
+    pool.push({
+      kind: 'mc',
+      chapter: 'Pythagore',
+      q: `Côtés <strong>${t.sides[0]} ; ${t.sides[1]} ; ${t.sides[2]}</strong>. Triangle rectangle ?`,
+      options: ['Oui', 'Non'],
+      answer: t.rect ? 'Oui' : 'Non'
+    });
+  });
+  // Factoriser
+  factQuestions.forEach(f => {
+    pool.push({
+      kind: 'mc',
+      chapter: 'Factoriser',
+      q: `Factorise : <code>${f.expr}</code>`,
+      options: f.options,
+      answer: f.answer
+    });
+  });
+  // Grandeurs (numeric)
+  grandeurQuestions.forEach(g => {
+    pool.push({
+      kind: 'num',
+      chapter: 'Grandeurs',
+      q: g.q,
+      unit: g.unit,
+      answer: g.answer,
+      tol: g.tol
+    });
+  });
+  // Scratch
+  scratchQuestions.forEach(s => {
+    pool.push({
+      kind: 'mc',
+      chapter: 'Scratch',
+      q: 'Que trace ce script ?<br>' +
+         '<div class="scratch-script" style="margin-top:0.5rem">' + renderScratchScript(s.script) + '</div>',
+      options: s.options,
+      answer: s.answer
+    });
+  });
+  return shuffle(pool).slice(0, FINAL_TOTAL);
+}
+
+function startFinalQuiz() {
+  finalQuestions = buildFinalQuestions();
+  finalIdx = 0;
+  finalScore = 0;
+  document.getElementById('final-start-section').style.display = 'none';
+  document.getElementById('final-quiz-section').style.display = 'block';
+  document.getElementById('final-result-section').style.display = 'none';
+  showFinalQuestion();
+}
+
+function showFinalQuestion() {
+  const q = finalQuestions[finalIdx];
+  document.getElementById('final-q-num').textContent = finalIdx + 1;
+  document.getElementById('final-q-score').textContent = finalScore;
+  document.getElementById('final-progress-fill').style.width =
+    `${(finalIdx / FINAL_TOTAL) * 100}%`;
+  document.getElementById('final-question').innerHTML =
+    `<span style="font-family:'JetBrains Mono', monospace; font-size:0.75rem; background:var(--ink); color:var(--paper); padding:0.15rem 0.5rem;">${q.chapter}</span><br><br>${q.q}`;
+  document.getElementById('final-feedback').classList.remove('show');
+  document.getElementById('final-next-btn').style.display = 'none';
+
+  const area = document.getElementById('final-input-area');
+  area.innerHTML = '';
+  if (q.kind === 'mc') {
+    const grid = document.createElement('div');
+    grid.className = 'answer-grid';
+    shuffle(q.options).forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'answer-btn';
+      b.textContent = opt;
+      b.onclick = () => evalFinal(opt, b, q);
+      grid.appendChild(b);
+    });
+    area.appendChild(grid);
+  } else {
+    area.innerHTML = `
+      <div class="input-row" style="justify-content: center;">
+        <input type="number" step="any" id="final-input" placeholder="…" />
+        <span style="font-family:'JetBrains Mono', monospace; font-weight:600;">${q.unit}</span>
+        <button class="submit-btn" id="final-submit-btn">Valider</button>
+      </div>`;
+    const inp = document.getElementById('final-input');
+    inp.focus();
+    const submit = () => {
+      const val = parseFloat(inp.value.replace(',', '.'));
+      if (isNaN(val)) { alert('Tape un nombre.'); return; }
+      evalFinalNumeric(val, q);
+    };
+    document.getElementById('final-submit-btn').onclick = submit;
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  }
+}
+
+function evalFinal(picked, btn, q) {
+  const correct = picked === q.answer;
+  const fb = document.getElementById('final-feedback');
+  if (correct) {
+    finalScore++;
+    fb.innerHTML = `<strong>✓ Correct.</strong>`;
+    fb.className = 'feedback show correct';
+  } else {
+    fb.innerHTML = `<strong>✗ Faux.</strong> La bonne réponse : <code>${q.answer}</code>`;
+    fb.className = 'feedback show wrong';
+  }
+  document.querySelectorAll('#final-input-area .answer-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.answer) b.classList.add('correct');
+    else if (b === btn && !correct) b.classList.add('wrong');
+  });
+  document.getElementById('final-next-btn').style.display = 'inline-block';
+  document.getElementById('final-q-score').textContent = finalScore;
+  awardPoint(correct);
+}
+
+function evalFinalNumeric(val, q) {
+  const correct = Math.abs(val - q.answer) <= q.tol;
+  const fb = document.getElementById('final-feedback');
+  if (correct) {
+    finalScore++;
+    fb.innerHTML = `<strong>✓ Correct.</strong> ${val} ${q.unit}`;
+    fb.className = 'feedback show correct';
+  } else {
+    fb.innerHTML = `<strong>✗ Faux.</strong> La bonne réponse : <code>${q.answer} ${q.unit}</code>`;
+    fb.className = 'feedback show wrong';
+  }
+  document.getElementById('final-input').disabled = true;
+  document.getElementById('final-submit-btn').disabled = true;
+  document.getElementById('final-next-btn').style.display = 'inline-block';
+  document.getElementById('final-q-score').textContent = finalScore;
+  awardPoint(correct);
+}
+
+function nextFinalQuestion() {
+  finalIdx++;
+  if (finalIdx >= FINAL_TOTAL) {
+    showFinalResult();
+  } else {
+    showFinalQuestion();
+  }
+}
+
+function showFinalResult() {
+  document.getElementById('final-quiz-section').style.display = 'none';
+  document.getElementById('final-progress-fill').style.width = '100%';
+  const pct = Math.round(100 * finalScore / FINAL_TOTAL);
+  let verdict = '', emoji = '', color = '';
+  if (pct >= 85)      { verdict = 'EXCELLENT — prêt(e) pour le DS !'; emoji = '🏆'; color = 'var(--mint)'; }
+  else if (pct >= 70) { verdict = 'TRÈS BIEN — quelques détails à revoir.'; emoji = '✨'; color = 'var(--gold)'; }
+  else if (pct >= 50) { verdict = 'PASSABLE — révise les chapitres faibles.'; emoji = '📚'; color = 'var(--gold)'; }
+  else                { verdict = 'À RETRAVAILLER — refais les exercices !'; emoji = '🔄'; color = 'var(--red)'; }
+
+  const r = document.getElementById('final-result-section');
+  r.style.display = 'block';
+  r.innerHTML = `
+    <div class="final-result" style="background: ${color};">
+      <div style="font-size: 3rem;">${emoji}</div>
+      <h3>${verdict}</h3>
+      <div class="score-big">${finalScore} / ${FINAL_TOTAL}</div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:1.5rem;">${pct}%</div>
+      <div style="margin-top: 1.5rem;">
+        <button class="submit-btn" onclick="startFinalQuiz()">↻ Recommencer</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ================================================
+   PROGRESS LABELS
+   ================================================ */
+function updateProgressLabels() {
+  document.getElementById('pyth-progress').textContent = `${pythCount} / ${PYTH_TOTAL} (${pythCorrect} ✓)`;
+  document.getElementById('fact-progress').textContent = `${factCount} / ${FACT_TOTAL} (${factCorrect} ✓)`;
+  document.getElementById('gr-progress').textContent = `${grCount} / ${GR_TOTAL} (${grCorrect} ✓)`;
+  document.getElementById('scratch-progress').textContent = `${scrCount} / ${SCR_TOTAL} (${scrCorrect} ✓)`;
+}
+
+/* ================================================
+   FLOATING CALCULATOR
+   ================================================ */
+let calcCurrent = '';
+let calcLastWasEquals = false;
+
+function toggleCalc() {
+  const panel = document.getElementById('calc-panel');
+  const toggle = document.getElementById('calc-toggle');
+  if (panel.classList.contains('open')) {
+    panel.classList.remove('open');
+    toggle.classList.remove('hidden');
+  } else {
+    panel.classList.add('open');
+    toggle.classList.add('hidden');
+  }
+}
+
+function calcUpdateDisplay() {
+  document.getElementById('calc-expr').textContent = calcCurrent || '\u00a0';
+  // Try preview
+  if (calcCurrent) {
+    try {
+      const val = calcEvaluate(calcCurrent);
+      document.getElementById('calc-result').textContent = formatCalcResult(val);
+      document.getElementById('calc-result').classList.remove('error');
+    } catch (e) {
+      document.getElementById('calc-result').textContent = calcCurrent;
+      document.getElementById('calc-result').classList.remove('error');
+    }
+  } else {
+    document.getElementById('calc-result').textContent = '0';
+    document.getElementById('calc-result').classList.remove('error');
+  }
+}
+
+function formatCalcResult(val) {
+  if (typeof val !== 'number' || !isFinite(val)) return '—';
+  // Round to avoid floating point noise; max 8 decimals
+  const rounded = Math.round(val * 1e10) / 1e10;
+  if (Number.isInteger(rounded)) return rounded.toString();
+  return parseFloat(rounded.toFixed(8)).toString();
+}
+
+function calcEvaluate(expr) {
+  // Replace human-friendly operators with JS operators
+  let cleaned = expr
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/−/g, '-')
+    .replace(/,/g, '.')
+    .replace(/√\(/g, 'Math.sqrt(')
+    .replace(/π/g, 'Math.PI');
+
+  // Safety: only allow digits, ops, parens, dots, spaces, Math.sqrt, Math.PI
+  if (!/^[0-9+\-*/().,\s]*(?:Math\.sqrt|Math\.PI|[0-9+\-*/().,\s])*$/.test(cleaned)) {
+    // The check above is permissive, but we additionally strip dangerous tokens
+    cleaned = cleaned.replace(/[^0-9+\-*/(). MathsqrtPI]/g, '');
+  }
+  // Final hard check
+  if (/[a-zA-Z]/.test(cleaned.replace(/Math\.sqrt|Math\.PI/g, ''))) {
+    throw new Error('invalid');
+  }
+  // eslint-disable-next-line no-new-func
+  const result = Function('"use strict"; return (' + cleaned + ')')();
+  if (typeof result !== 'number' || !isFinite(result)) throw new Error('NaN');
+  return result;
+}
+
+function calcInput(ch) {
+  // After equals, if user types a digit/dot, clear; if op, keep result
+  if (calcLastWasEquals) {
+    if (/[0-9.]/.test(ch)) calcCurrent = '';
+    calcLastWasEquals = false;
+  }
+  calcCurrent += ch;
+  calcUpdateDisplay();
+}
+
+function calcClear() {
+  calcCurrent = '';
+  calcLastWasEquals = false;
+  calcUpdateDisplay();
+}
+
+function calcBackspace() {
+  if (calcLastWasEquals) {
+    calcClear();
+    return;
+  }
+  calcCurrent = calcCurrent.slice(0, -1);
+  calcUpdateDisplay();
+}
+
+function calcSquare() {
+  // Square the current expression
+  if (!calcCurrent) return;
+  try {
+    const val = calcEvaluate(calcCurrent);
+    calcCurrent = '(' + formatCalcResult(val) + ')×(' + formatCalcResult(val) + ')';
+    calcUpdateDisplay();
+    calcEquals();
+  } catch (e) {
+    document.getElementById('calc-result').textContent = 'Erreur';
+    document.getElementById('calc-result').classList.add('error');
+  }
+}
+
+function calcSqrt() {
+  // Square root: if expr is empty, do nothing; if not, wrap or apply
+  if (!calcCurrent) {
+    calcCurrent = '√(';
+  } else {
+    // Apply sqrt to the whole current expression
+    try {
+      const val = calcEvaluate(calcCurrent);
+      if (val < 0) {
+        document.getElementById('calc-result').textContent = 'Erreur (négatif)';
+        document.getElementById('calc-result').classList.add('error');
+        return;
+      }
+      calcCurrent = '√(' + formatCalcResult(val) + ')';
+      calcUpdateDisplay();
+      calcEquals();
+      return;
+    } catch (e) {
+      calcCurrent = '√(' + calcCurrent + ')';
+    }
+  }
+  calcUpdateDisplay();
+}
+
+function calcEquals() {
+  if (!calcCurrent) return;
+  try {
+    const val = calcEvaluate(calcCurrent);
+    const formatted = formatCalcResult(val);
+    document.getElementById('calc-expr').textContent = calcCurrent + ' =';
+    document.getElementById('calc-result').textContent = formatted;
+    document.getElementById('calc-result').classList.remove('error');
+    calcCurrent = formatted;
+    calcLastWasEquals = true;
+  } catch (e) {
+    document.getElementById('calc-result').textContent = 'Erreur';
+    document.getElementById('calc-result').classList.add('error');
+  }
+}
+
+// Keyboard support when calculator is open
+document.addEventListener('keydown', (e) => {
+  const panel = document.getElementById('calc-panel');
+  if (!panel.classList.contains('open')) return;
+  // Don't intercept when typing in an input
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  const k = e.key;
+  if (/^[0-9.]$/.test(k)) { calcInput(k); e.preventDefault(); }
+  else if (k === '+') { calcInput('+'); e.preventDefault(); }
+  else if (k === '-') { calcInput('−'); e.preventDefault(); }
+  else if (k === '*') { calcInput('×'); e.preventDefault(); }
+  else if (k === '/') { calcInput('÷'); e.preventDefault(); }
+  else if (k === '(' || k === ')') { calcInput(k); e.preventDefault(); }
+  else if (k === 'Enter' || k === '=') { calcEquals(); e.preventDefault(); }
+  else if (k === 'Backspace') { calcBackspace(); e.preventDefault(); }
+  else if (k === 'Escape') { calcClear(); }
+});
+
+// Drag the calculator panel
+(function() {
+  const panel = document.getElementById('calc-panel');
+  const handle = document.getElementById('calc-drag-handle');
+  let isDragging = false, startX = 0, startY = 0, startRight = 0, startBottom = 0;
+
+  handle.addEventListener('mousedown', (e) => {
+    if (e.target.tagName === 'BUTTON') return;
+    isDragging = true;
+    startX = e.clientX; startY = e.clientY;
+    const rect = panel.getBoundingClientRect();
+    startRight = window.innerWidth - rect.right;
+    startBottom = window.innerHeight - rect.bottom;
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - startX;<!DOCTYPE html>
+                            <html lang="es">
+                            <head>
+                              <meta charset="UTF-8">
+                              <title>Mates 2026</title>
+                            </head>
+                            <body>
+                              <h1>Mates 2026</h1>
+                            </body>
+                            </html>
+    const dy = e.clientY - startY;
+    panel.style.right = Math.max(0, startRight - dx) + 'px';
+    panel.style.bottom = Math.max(0, startBottom - dy) + 'px';
+  });
+  document.addEventListener('mouseup', () => { isDragging = false; });
+})();
+
+calcUpdateDisplay();
+
+/* ================================================
+   INITIALIZE
+   ================================================ */
+newPythQuestion();
+newFactQuestion();
+newGrandeurQuestion();
+newScratchQuestion();
+updateProgressLabels();
+updateScoreBar();
+</script>
+
+</body>
+</html>
